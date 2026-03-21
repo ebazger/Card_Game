@@ -1,66 +1,48 @@
 # Cards on the Table
 
-A text-only PySide6 desktop recreation of the card game contained in `source/CreditOneBank_CardsOnTheTable_Game.pdf`.
+A PySide6 desktop card game recreated from `source/CreditOneBank_CardsOnTheTable_Game.pdf` using only text-based project files.
 
-## Included files
+## What is included
 
-- `src/main.py` — the full desktop game
-- `data/cards.json` — the extracted deck data
-- `requirements.txt` — runtime dependency list
-- `source/CreditOneBank_CardsOnTheTable_Game.pdf` — the source PDF used to validate the deck
+- Extracted card data in `data/cards.json`.
+- A PySide6 GUI with:
+  - setup for 2–5 players
+  - player name entry
+  - clockwise turn flow
+  - dealer indicator
+  - card flip flow
+  - trivia answer reveal button
+  - next-turn progression
+  - clean rendered card faces created directly in the app
 
-## Features
+## Project structure
 
-- 2 to 5 player setup
-- custom player names
-- dealer logic with clockwise turn order
-- shuffle + draw flow
-- hidden trivia answers with explicit reveal control
-- restart round control that rotates the dealer
-- return-to-setup control for starting over with new players
-- text-rendered card UI so the repository stays text-only
+- `src/` — application source code
+- `data/` — structured card data
+- `source/` — source PDF
 
-## Requirements
-
-- Python 3.10+
-- pip
-
-## Install
+## Run locally
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
-
-## Run
-
-```bash
-source .venv/bin/activate
+pip install -r requirements.txt
 python src/main.py
 ```
 
-## Deck notes
+## Notes about the extracted deck
 
-The supplied PDF validates to 21 visible card fronts across these categories:
+The supplied PDF contains:
 
-- Credit Trivia
-- Credit Fun Fact
-- Financial Flex
-- Credit Wreckers
+- 21 unique card fronts
+- categories visible in the deck:
+  - Credit Trivia
+  - Credit Fun Fact
+  - Financial Flex
+  - Credit Wreckers
 
-The PDF instructions mention `Credit Builders`, but that category does not appear among the visible card fronts in the supplied file.
+The instructions page references `Credit Builders`, but no card front with that category appears in the supplied PDF.
 
-## Data format
-
-`data/cards.json` uses this structure for each card:
-
-```json
-{
-  "category": "",
-  "type": "",
-  "text": "",
-  "answer": ""
-}
-```
+To keep this repository text-only, the application renders clean card layouts directly from `data/cards.json` instead of storing extracted image assets.
+# Card_Game
+Card Game for Financial Literacy
