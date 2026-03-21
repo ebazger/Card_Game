@@ -44,3 +44,5 @@ The supplied PDF contains:
 The instructions page references `Credit Builders`, but no card front with that category appears in the supplied PDF.
 
 To keep this repository text-only, the application renders clean card layouts directly from `data/cards.json` instead of storing extracted image assets.
+# Card_Game
+Card Game for Financial Literacy
