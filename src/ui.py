@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Iterable
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor, QFont, QPainter, QPaintEvent, QPen, QPixmap
+from PySide6.QtGui import QColor, QFont, QPainter, QPaintEvent, QPen
 from PySide6.QtWidgets import (
     QFrame,
     QGridLayout,
@@ -23,14 +22,12 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from deck import CARD_BACK_PATH, ROOT, CATEGORY_COLORS, TYPE_LABELS, Card, load_cards
+from deck import CATEGORY_COLORS, TYPE_LABELS, Card, load_cards
 from state import GameState
 
 
 class CardFace(QFrame):
-    """Card renderer that prefers full-image cards and falls back to text."""
-
-    # QPixmap-backed card rendering is the primary path whenever the asset exists.
+    """Text-rendered card display used to keep the project text-only."""
 
     def __init__(self) -> None:
         super().__init__()
@@ -46,17 +43,8 @@ class CardFace(QFrame):
         self.setMaximumWidth(560)
 
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(24, 24, 24, 24)
+        layout.setContentsMargins(32, 32, 32, 32)
         layout.setSpacing(16)
-
-        self.image_label = QLabel(alignment=Qt.AlignCenter)
-        self.image_label.setMinimumHeight(560)
-        self.image_label.hide()
-
-        self.text_panel = QWidget()
-        text_layout = QVBoxLayout(self.text_panel)
-        text_layout.setContentsMargins(0, 0, 0, 0)
-        text_layout.setSpacing(16)
 
         self.badge = QLabel(alignment=Qt.AlignCenter)
         self.badge.setFont(QFont("Arial", 11, QFont.Bold))
@@ -84,18 +72,15 @@ class CardFace(QFrame):
         self.footer = QLabel("Cards on the Table", alignment=Qt.AlignCenter)
         self.footer.setFont(QFont("Arial", 18, QFont.Bold))
 
-        text_layout.addWidget(self.badge)
-        text_layout.addWidget(self.category)
-        text_layout.addSpacing(4)
-        text_layout.addWidget(self.title)
-        text_layout.addWidget(self.divider)
-        text_layout.addWidget(self.body)
-        text_layout.addWidget(self.answer_label)
-        text_layout.addStretch()
-        text_layout.addWidget(self.footer)
-
-        layout.addWidget(self.image_label, alignment=Qt.AlignCenter)
-        layout.addWidget(self.text_panel)
+        layout.addWidget(self.badge)
+        layout.addWidget(self.category)
+        layout.addSpacing(4)
+        layout.addWidget(self.title)
+        layout.addWidget(self.divider)
+        layout.addWidget(self.body)
+        layout.addWidget(self.answer_label)
+        layout.addStretch()
+        layout.addWidget(self.footer)
 
         self._apply_styles()
 
@@ -142,24 +127,6 @@ class CardFace(QFrame):
             self.answer_label.hide()
         self.update()
 
-    def _show_pixmap(self, pixmap: QPixmap | None) -> bool:
-        if pixmap is None or pixmap.isNull():
-            self.image_label.clear()
-            self.image_label.hide()
-            self.text_panel.show()
-            return False
-        scaled = pixmap.scaled(480, 600, Qt.KeepAspectRatio, Qt.SmoothTransformation)
-        self.image_label.setPixmap(scaled)
-        self.image_label.show()
-        self.text_panel.hide()
-        return True
-
-    def _load_image(self, path: Path) -> QPixmap | None:
-        pixmap = QPixmap(str(path))
-        if pixmap.isNull():
-            return None
-        return pixmap
-
     def set_message(self, title: str, body: str, accent: str = "#12345c", label: str = "READY") -> None:
         self._accent = QColor(accent)
         self._category = "Cards on the Table"
@@ -167,7 +134,6 @@ class CardFace(QFrame):
         self._title = title
         self._body = body
         self._answer = ""
-        self._show_pixmap(self._load_image(ROOT / CARD_BACK_PATH))
         self._apply_styles()
 
     def set_card(self, card: Card, show_answer: bool = False) -> None:
@@ -177,7 +143,6 @@ class CardFace(QFrame):
         self._title = card.title
         self._body = card.body or card.text
         self._answer = f"Answer: {card.answer}" if show_answer and card.answer else ""
-        self._show_pixmap(self._load_image(card.resolved_image_path))
         self._apply_styles()
 
 
@@ -369,8 +334,7 @@ class GameScreen(QWidget):
 
     def _rules_text(self) -> Iterable[str]:
         yield "Dealer starts as Player 1. The first turn belongs to the player on the dealer's left."
-        yield "Flip Card reveals the front of the current player's card."
-        yield "Trivia answers remain hidden until Reveal Answer is used."
+        yield "Flip a card, read it aloud, and keep trivia answers hidden until Reveal Answer is used."
         yield "Use Next Turn after the discussion is complete to move clockwise."
         yield "Restart Game reshuffles the deck and rotates the dealer to the next player."
         yield "Back to Menu returns to setup so you can enter a new player list."
@@ -422,10 +386,10 @@ class GameScreen(QWidget):
             else:
                 self.card_face.set_message(
                     "Flip the next card",
-                    f"{self.state.current_player} draws now. If assets/cards/card_back.png exists, it will be shown here before the reveal.",
+                    f"{self.state.current_player} draws now. Trivia answers stay hidden until Reveal Answer is pressed.",
                 )
                 self.instructions.setText(
-                    f"It is {self.state.current_player}'s turn. Press Flip Card to reveal the front of the next card."
+                    f"It is {self.state.current_player}'s turn. Flip one card and read it aloud to the group."
                 )
         else:
             self.card_face.set_card(current_card, self.state.card_revealed)

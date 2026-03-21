@@ -9,7 +9,6 @@ from typing import Final
 
 ROOT = Path(__file__).resolve().parents[1]
 CARDS_PATH = ROOT / "data" / "cards.json"
-CARD_BACK_PATH = Path("assets/cards/card_back.png")
 
 CATEGORY_COLORS: Final[dict[str, str]] = {
     "Credit Trivia": "#F79620",
@@ -62,12 +61,10 @@ class DeckValidationError(ValueError):
 
 @dataclass(frozen=True)
 class Card:
-    id: str
     category: str
     type: str
     text: str
     answer: str
-    image_path: str
 
     @property
     def title(self) -> str:
@@ -78,10 +75,6 @@ class Card:
         parts = self.text.split("\n\n", 1)
         return parts[1] if len(parts) > 1 else ""
 
-    @property
-    def resolved_image_path(self) -> Path:
-        return ROOT / self.image_path
-
 
 def load_cards(path: Path = CARDS_PATH) -> list[Card]:
     """Load and validate the deck against the expected PDF-derived structure."""
@@ -91,25 +84,14 @@ def load_cards(path: Path = CARDS_PATH) -> list[Card]:
 
     cards: list[Card] = []
     seen_titles: set[str] = set()
-    seen_ids: set[str] = set()
     category_counts = {category: 0 for category in CATEGORY_COLORS}
-    required_keys = {"id", "category", "type", "text", "answer", "image_path"}
+    required_keys = {"category", "type", "text", "answer"}
 
     for index, record in enumerate(raw_cards, start=1):
         if set(record) != required_keys:
             raise DeckValidationError(f"Card {index} must contain exactly {sorted(required_keys)}.")
 
         card = Card(**record)
-        expected_id = f"card_{index:03d}"
-        expected_image_path = f"assets/cards/{expected_id}.png"
-        if card.id != expected_id:
-            raise DeckValidationError(f"Card {index} has id {card.id}; expected {expected_id}.")
-        if card.image_path != expected_image_path:
-            raise DeckValidationError(
-                f"Card {index} has image_path {card.image_path}; expected {expected_image_path}."
-            )
-        if card.id in seen_ids:
-            raise DeckValidationError(f"Duplicate card id detected: {card.id}")
         if card.category not in CATEGORY_COLORS:
             raise DeckValidationError(f"Card {index} has an unknown category: {card.category}")
         if card.type not in TYPE_LABELS:
@@ -121,7 +103,6 @@ def load_cards(path: Path = CARDS_PATH) -> list[Card]:
         if card.type == "trivia" and not card.answer.strip():
             raise DeckValidationError(f"Trivia card {index} is missing an answer.")
 
-        seen_ids.add(card.id)
         seen_titles.add(card.title)
         category_counts[card.category] += 1
         cards.append(card)
