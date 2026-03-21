@@ -1,2 +1,66 @@
-# Card_Game
-Card Game for Financial Literacy 
+# Cards on the Table
+
+A polished, text-only PySide6 desktop card game recreated from `source/CreditOneBank_CardsOnTheTable_Game.pdf`.
+
+## What the game does
+
+- supports 2 to 5 players
+- tracks dealer and current turn in clockwise order
+- renders category-colored cards directly from structured JSON data
+- hides trivia answers until the Reveal Answer button is pressed
+- supports Next Turn, Restart Game, and Back to Menu flows
+
+## Project files
+
+- `src/main.py` — app entrypoint
+- `src/deck.py` — deck model and validation
+- `src/state.py` — turn and dealer game state
+- `src/ui.py` — PySide6 interface
+- `data/cards.json` — validated deck data
+- `requirements.txt` — runtime dependency list
+- `source/CreditOneBank_CardsOnTheTable_Game.pdf` — source PDF used to validate the deck
+
+## Requirements
+
+- Python 3.10+
+- pip
+
+## Setup
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+## Run
+
+```bash
+source .venv/bin/activate
+python src/main.py
+```
+
+## Gameplay notes
+
+- The dealer starts as Player 1.
+- The first turn starts with the player to the dealer's left.
+- Trivia cards keep answers hidden until Reveal Answer is pressed.
+- Restart Game reshuffles the deck and rotates the dealer.
+- Back to Menu returns to player setup.
+
+## Deck validation notes
+
+The PDF validates to 21 visible card fronts across these categories:
+
+- Credit Trivia
+- Credit Fun Fact
+- Financial Flex
+- Credit Wreckers
+
+The PDF instructions mention `Credit Builders`, but that category does not appear among the visible card fronts in the supplied PDF.
+
+## Screenshot placeholder
+
+No screenshot is committed because this repository must remain text-only.
+Add a local screenshot here after installing dependencies and launching the app if you want one for documentation.
